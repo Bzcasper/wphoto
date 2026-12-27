@@ -1,0 +1,12 @@
+prefix=/home/bobby/projects/wphoto/deps/root/usr
+exec_prefix=${prefix}
+libdir=${exec_prefix}/lib/x86_64-linux-gnu
+includedir=${prefix}/include
+
+Name: libupnp
+Description: Linux SDK for UPnP Devices
+Version: 1.14.25
+Libs:   -L${libdir} -lupnp -lixml
+Libs.private: 
+Cflags:  -I${includedir}/upnp 
+

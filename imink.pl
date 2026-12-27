@@ -69,8 +69,17 @@ sub handle_request {
 			$client->send_response($res);
 		}
 	} else {
-		print STDERR "Unhandled: " . $uri->path_query . "\n";
-		$client->send_error(404, "Not found");
+		print STDERR "Unhandled: " . $req->method . " " . $uri->path_query . "\n" . $req->headers->as_string . $req->content . "\n";
+		if ($path =~ m:^/CameraConnectedMobile/(CameraInfo|NFCData)$:) {
+			my $res = HTTP::Response->new(200);
+			$res->header("Content-type", "text/xml; charset=utf-8");
+			$res->content('<?xml version="1.0"?>
+<ResultSet xmlns="urn:schemas-canon-com:service:CameraConnectedMobileService:1">
+</ResultSet>');
+			$client->send_response($res);
+		} else {
+			$client->send_error(404, "Not found");
+		}
 	}
 }
 

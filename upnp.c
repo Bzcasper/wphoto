@@ -5,7 +5,7 @@
 #include <time.h>
 
 #include "upnptools.h"
-#include "ithread.h"
+#include <pthread.h>
 #include "upnp.h"
 
 #include "wphoto.h"
@@ -19,8 +19,8 @@ static UpnpClient_Handle client_handle = -1;
  * This is used to signal the main thread of stage changes of the device
  * or client. The mutex protects all the three variables.
  */
-ithread_mutex_t state_mutex;
-ithread_cond_t state_cond;
+pthread_mutex_t state_mutex;
+pthread_cond_t state_cond;
 /* URL of the discovered camera device */
 char *camera_url;
 /* camera issued a GET request to our device */
@@ -45,24 +45,24 @@ static int strcmp_null(const char *s1, const char *s2)
 	return strcmp(s1, s2);
 }
 
-static int upnp_device_event_handler(Upnp_EventType type, void *event,
+static int upnp_device_event_handler(Upnp_EventType type, const void *event,
 		void *cookie)
 {
 	fprintf(stderr, "device event: %d, %p, %p\n", type, event, cookie);
 	return 0;
 }
 
-static int upnp_client_event_handler(Upnp_EventType type, void *event,
+static int upnp_client_event_handler(Upnp_EventType type, const void *event,
 		void *cookie)
 {
-	struct Upnp_Discovery *devent = event;
+	const UpnpDiscovery *devent = event;
 
 	/* ignore devices other than the camera */
 	switch (type) {
 	case UPNP_DISCOVERY_ADVERTISEMENT_ALIVE:
 	case UPNP_DISCOVERY_ADVERTISEMENT_BYEBYE:
 	case UPNP_DISCOVERY_SEARCH_RESULT:
-		if (strcmp(devent->ServiceType, CAMERA_SERVICE_NAME) != 0)
+		if (strcmp(UpnpString_get_String(UpnpDiscovery_get_ServiceType(devent)), CAMERA_SERVICE_NAME) != 0)
 			return 0;
 		break;
 	default:
@@ -71,21 +71,21 @@ static int upnp_client_event_handler(Upnp_EventType type, void *event,
 
 	switch (type) {
 	case UPNP_DISCOVERY_SEARCH_TIMEOUT:
-		ithread_mutex_lock(&state_mutex);
+		pthread_mutex_lock(&state_mutex);
 		discovery_timeout = 1;
-		ithread_cond_signal(&state_cond);
-		ithread_mutex_unlock(&state_mutex);
+		pthread_cond_signal(&state_cond);
+		pthread_mutex_unlock(&state_mutex);
 		break;
 	case UPNP_DISCOVERY_ADVERTISEMENT_ALIVE:
 	case UPNP_DISCOVERY_SEARCH_RESULT:
 		printf("discovery event: %d\n", type);
-		ithread_mutex_lock(&state_mutex);
-		if (strcmp_null(camera_url, devent->Location) != 0) {
+		pthread_mutex_lock(&state_mutex);
+		if (strcmp_null(camera_url, UpnpString_get_String(UpnpDiscovery_get_Location(devent))) != 0) {
 			free(camera_url);
-			camera_url = strdup(devent->Location);
-			ithread_cond_signal(&state_cond);
+			camera_url = strdup(UpnpString_get_String(UpnpDiscovery_get_Location(devent)));
+			pthread_cond_signal(&state_cond);
 		}
-		ithread_mutex_unlock(&state_mutex);
+		pthread_mutex_unlock(&state_mutex);
 		break;
 	case UPNP_DISCOVERY_ADVERTISEMENT_BYEBYE:
 		fprintf(stderr, "FIXME: camera disconnected\n");
@@ -103,10 +103,10 @@ static const char *web_MobileDevDesc(void *data, const char *query)
 
 static const char *web_CameraConnectedMobile(void *data, const char *query)
 {
-	ithread_mutex_lock(&state_mutex);
+	pthread_mutex_lock(&state_mutex);
 	camera_responded = 1;
-	ithread_cond_signal(&state_cond);
-	ithread_mutex_unlock(&state_mutex);
+	pthread_cond_signal(&state_cond);
+	pthread_mutex_unlock(&state_mutex);
 	return xml_CameraConnectedMobile;
 }
 
@@ -174,11 +174,11 @@ int wphoto_upnp_handshake(void)
 	char *camera_url_save;
 	int pinged_camera;
 
-	ithread_mutex_init(&state_mutex, NULL);
-	ithread_cond_init(&state_cond, NULL);
+	pthread_mutex_init(&state_mutex, NULL);
+	pthread_cond_init(&state_cond, NULL);
 	camera_url = NULL;
 	camera_responded = 0;
-	err = UpnpInit(NULL, 0);
+	err = UpnpInit2(NULL, 0);
 	if (err != UPNP_E_SUCCESS) {
 		upnp_perror("UpnpInit", err);
 		goto err_init;
@@ -242,12 +242,12 @@ int wphoto_upnp_handshake(void)
 				pinged_camera = 1;
 		timer.tv_sec += ADVERTISEMENT_INTERVAL;
 wait:
-		ithread_mutex_lock(&state_mutex);
+		pthread_mutex_lock(&state_mutex);
 		wait_err = 0;
 		while (camera_responded == camera_responded_save &&
 				strcmp_null(camera_url, camera_url_save) == 0 &&
 				!discovery_timeout && wait_err == 0)
-			wait_err = ithread_cond_timedwait(
+			wait_err = pthread_cond_timedwait(
 					&state_cond, &state_mutex, &timer);
 		camera_responded_save = camera_responded;
 		if (strcmp_null(camera_url, camera_url_save) != 0) {
@@ -268,7 +268,7 @@ wait:
 			printf("M-SEARCH sent\n");
 		}
 		discovery_timeout = 0;
-		ithread_mutex_unlock(&state_mutex);
+		pthread_mutex_unlock(&state_mutex);
 		if (wait_err != ETIMEDOUT &&
 				(!pinged_camera || !camera_responded_save))
 			goto wait;

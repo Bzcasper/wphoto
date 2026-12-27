@@ -43,24 +43,19 @@ static const struct url_mapping * get_url_map(const char *url)
 	return map;
 }
 
-static int upnp_web_getinfo(const char *filename,
-#if UPNP_VERSION < 10800
-		struct File_Info *info
-#else
-		UpnpFileInfo *info
-#endif
-		)
+static int upnp_web_getinfo(const char *filename, UpnpFileInfo *info,
+		const void *cookie, const void **request_cookie)
 {
 	const struct url_mapping *map;
 
 	fprintf(stderr, "upnp_web_getinfo(\"%s\")\n", filename);
 	if (!(map = get_url_map(filename)))
 		return UPNP_E_FILE_NOT_FOUND;
-	info->file_length = -1;
-	info->last_modified = time(NULL);
-	info->is_directory = 0;
-	info->is_readable = 1;
-	info->content_type = ixmlCloneDOMString("text/xml");
+	UpnpFileInfo_set_FileLength(info, -1);
+	UpnpFileInfo_set_LastModified(info, time(NULL));
+	UpnpFileInfo_set_IsDirectory(info, 0);
+	UpnpFileInfo_set_IsReadable(info, 1);
+	UpnpFileInfo_set_ContentType(info, "text/xml");
 	return UPNP_E_SUCCESS;
 }
 
@@ -70,7 +65,7 @@ struct my_filehandle {
 };
 
 static UpnpWebFileHandle upnp_web_open(const char *filename,
-					enum UpnpOpenFileMode mode)
+					enum UpnpOpenFileMode mode, const void *cookie, const void *request_cookie)
 {
 	struct my_filehandle *res;
 	const struct url_mapping *map;
@@ -97,7 +92,7 @@ static UpnpWebFileHandle upnp_web_open(const char *filename,
 	return res;
 }
 
-static int upnp_web_read(UpnpWebFileHandle file, char *buf, size_t buflen)
+static int upnp_web_read(UpnpWebFileHandle file, char *buf, size_t buflen, const void *cookie, const void *request_cookie)
 {
 	struct my_filehandle *fh = file;
 
@@ -111,12 +106,12 @@ static int upnp_web_read(UpnpWebFileHandle file, char *buf, size_t buflen)
 	return buflen;
 }
 
-int upnp_web_write(UpnpWebFileHandle file, char *buf, size_t buflen)
+int upnp_web_write(UpnpWebFileHandle file, char *buf, size_t buflen, const void *cookie, const void *request_cookie)
 {
 	fprintf(stderr, "upnp_web_write(%p)\n", file);
 	return -1;
 }
-int upnp_web_close(UpnpWebFileHandle file)
+int upnp_web_close(UpnpWebFileHandle file, const void *cookie, const void *request_cookie)
 {
 	fprintf(stderr, "upnp_web_close(%p)\n", file);
 	free(file);
@@ -127,12 +122,12 @@ int web_start(void)
 {
 	int ret;
 
-	ret = UpnpEnableWebserver(TRUE);
+	ret = UpnpEnableWebserver(1);
 	if (ret != UPNP_E_SUCCESS) {
 		upnp_perror("UpnpEnableWebserver", ret);
 		return 1;
 	}
-	ret = UpnpAddVirtualDir("/");
+	ret = UpnpAddVirtualDir("/", NULL, NULL);
 	if (ret != UPNP_E_SUCCESS) {
 		upnp_perror("UpnpAddVirtualDir", ret);
 		return 1;

@@ -14,7 +14,7 @@ int main(int argc, char **argv)
 		return 1;
 	}
 	printf("TODO\n");
-	sleep(300);
+	for (;;) sleep(3600);
 	return 0;
 }
 

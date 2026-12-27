@@ -1,0 +1,88 @@
+Handle: /CameraConnectedMobile/UsecaseStatus?Name=CapabilityPush&MajorVersion=1&MinorVersion=0
+Status: Run
+Handle: /CameraConnectedMobile/CapabilityInfo
+Unhandled: POST /CameraConnectedMobile/CameraInfo
+Host: 10.0.0.248:8615
+Content-Length: 148
+Content-Type: text/xml ; charset=utf-8
+<?xml version="1.0"?>
+<ParamSet xmlns="urn:schemas-canon-com:service:CameraConnectedMobileService:1">
+  <CardProtect>FALSE</CardProtect>
+</ParamSet>
+Unhandled: POST /CameraConnectedMobile/NFCData
+Host: 10.0.0.248:8615
+Content-Length: 208
+Content-Type: text/xml ; charset=utf-8
+<?xml version="1.0"?>
+<ParamSet xmlns="urn:schemas-canon-com:service:CameraConnectedMobileService:1">
+  <AARData>jp.co.canon.ic.camcomapp.cw.ui.activity</AARData>
+  <URIData>canon-a01-cw</URIData>
+</ParamSet>
+Handle: /CameraConnectedMobile/UsecaseStatus?Name=CapabilityPush&MajorVersion=1&MinorVersion=0
+Status: Stop
+Handle: /CameraConnectedMobile/UsecaseStatus?Name=CapabilityPush&MajorVersion=1&MinorVersion=0
+Status: Run
+Handle: /CameraConnectedMobile/CapabilityInfo
+Unhandled: POST /CameraConnectedMobile/CameraInfo
+Host: 10.0.0.248:8615
+Content-Length: 148
+Content-Type: text/xml ; charset=utf-8
+<?xml version="1.0"?>
+<ParamSet xmlns="urn:schemas-canon-com:service:CameraConnectedMobileService:1">
+  <CardProtect>FALSE</CardProtect>
+</ParamSet>
+Unhandled: POST /CameraConnectedMobile/NFCData
+Host: 10.0.0.248:8615
+Content-Length: 208
+Content-Type: text/xml ; charset=utf-8
+<?xml version="1.0"?>
+<ParamSet xmlns="urn:schemas-canon-com:service:CameraConnectedMobileService:1">
+  <AARData>jp.co.canon.ic.camcomapp.cw.ui.activity</AARData>
+  <URIData>canon-a01-cw</URIData>
+</ParamSet>
+Handle: /CameraConnectedMobile/UsecaseStatus?Name=CapabilityPush&MajorVersion=1&MinorVersion=0
+Status: Stop
+Handle: /CameraConnectedMobile/UsecaseStatus?Name=CapabilityPush&MajorVersion=1&MinorVersion=0
+Status: Run
+Handle: /CameraConnectedMobile/CapabilityInfo
+Unhandled: POST /CameraConnectedMobile/CameraInfo
+Host: 10.0.0.248:8615
+Content-Length: 148
+Content-Type: text/xml ; charset=utf-8
+<?xml version="1.0"?>
+<ParamSet xmlns="urn:schemas-canon-com:service:CameraConnectedMobileService:1">
+  <CardProtect>FALSE</CardProtect>
+</ParamSet>
+Unhandled: POST /CameraConnectedMobile/NFCData
+Host: 10.0.0.248:8615
+Content-Length: 208
+Content-Type: text/xml ; charset=utf-8
+<?xml version="1.0"?>
+<ParamSet xmlns="urn:schemas-canon-com:service:CameraConnectedMobileService:1">
+  <AARData>jp.co.canon.ic.camcomapp.cw.ui.activity</AARData>
+  <URIData>canon-a01-cw</URIData>
+</ParamSet>
+Handle: /CameraConnectedMobile/UsecaseStatus?Name=CapabilityPush&MajorVersion=1&MinorVersion=0
+Status: Stop
+Handle: /CameraConnectedMobile/UsecaseStatus?Name=CapabilityPush&MajorVersion=1&MinorVersion=0
+Status: Run
+Handle: /CameraConnectedMobile/CapabilityInfo
+Unhandled: POST /CameraConnectedMobile/CameraInfo
+Host: 10.0.0.248:8615
+Content-Length: 148
+Content-Type: text/xml ; charset=utf-8
+<?xml version="1.0"?>
+<ParamSet xmlns="urn:schemas-canon-com:service:CameraConnectedMobileService:1">
+  <CardProtect>FALSE</CardProtect>
+</ParamSet>
+Unhandled: POST /CameraConnectedMobile/NFCData
+Host: 10.0.0.248:8615
+Content-Length: 208
+Content-Type: text/xml ; charset=utf-8
+<?xml version="1.0"?>
+<ParamSet xmlns="urn:schemas-canon-com:service:CameraConnectedMobileService:1">
+  <AARData>jp.co.canon.ic.camcomapp.cw.ui.activity</AARData>
+  <URIData>canon-a01-cw</URIData>
+</ParamSet>
+Handle: /CameraConnectedMobile/UsecaseStatus?Name=CapabilityPush&MajorVersion=1&MinorVersion=0
+Status: Stop
